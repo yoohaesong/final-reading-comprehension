@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Dashboard · Enemy Pie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:#111;color:#fff;font-size:18px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 16px;background:#333;color:#fff}
+#login{max-width:340px;margin:18vh auto;text-align:center}
+#login input{width:100%;padding:12px;font-size:18px;border-radius:10px;border:0;margin:14px 0}
+#login button{background:#d62976;width:100%}
+#msg{margin-top:12px;color:#ffb4b4;font-size:15px}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:#1b1b1b;flex-wrap:wrap}
+header h1{font-size:22px}
+#live{color:#ff5b5b;font-size:14px}
+nav{margin-left:auto;display:flex;gap:8px}
+nav button.on{background:linear-gradient(90deg,#d62976,#962fbf)}
+main{padding:24px;max-width:1200px;margin:0 auto}
+#mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.card{background:#1e1e1e;border-radius:16px;padding:18px}
+.card h3{font-size:19px;margin-bottom:12px;line-height:1.35}
+.row{margin-bottom:10px}
+.lab{display:flex;justify-content:space-between;font-size:16px;margin-bottom:4px}
+.track{height:26px;background:#333;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#feda75,#d62976,#962fbf);transition:width .6s}
+.tot{color:#aaa;font-size:14px;margin-top:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+select{font:inherit;padding:8px;border-radius:10px;max-width:100%}
+.ans{background:#1e1e1e;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.ans.new{animation:nw 3s}
+@keyframes nw{0%,70%{background:#5a3a00}100%{background:#1e1e1e}}
+.ans .t{flex:1;line-height:1.5;word-break:break-word}
+.ans small{color:#999;display:block;margin-bottom:4px;font-size:13px}
+.pub{background:#18803e}
+.del{background:#7a1f1f}
+.empty{color:#888;padding:20px}
+</style>
+</head>
+<body>
+<div id="login">
+ <h2>👩‍🏫 Teacher Dashboard</h2>
+ <input id="pin" type="password" placeholder="Teacher PIN" onkeydown="if(event.key==='Enter')login()">
+ <button onclick="login()">Enter</button>
+ <p id="msg"></p>
+</div>
+<div id="app" style="display:none">
+ <header><h1>🥧 Enemy Pie · Live Dashboard</h1><span id="live">🔴 LIVE</span>
+  <nav><button id="tv" class="on" onclick="tab('v')">📊 VOTE NOW</button><button id="ta" onclick="tab('a')">💬 MY IDEA</button></nav></header>
+ <main id="mv"></main>
+ <main id="ma" style="display:none">
+  <div class="tools"><select id="fq" onchange="fq=this.value;render()"></select>
+   <button onclick="bulk(true)">👁 이 질문 전체 공개</button><button onclick="bulk(false)">🙈 이 질문 전체 비공개</button></div>
+  <div id="al"></div>
+ </main>
+</div>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let PIN=sessionStorage.getItem("ep_pin")||"",D=null,fq="all",seen=null,cur="v";
+const post=d=>fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(d)}).then(r=>r.json());
+function login(){PIN=$("pin").value;sessionStorage.setItem("ep_pin",PIN);load()}
+function tab(t){cur=t;$("mv").style.display=t==="v"?"grid":"none";$("ma").style.display=t==="a"?"block":"none";$("tv").className=t==="v"?"on":"";$("ta").className=t==="a"?"on":""}
+$("fq").innerHTML='<option value="all">모든 질문</option>'+ASK.map(a=>`<option value="${a.id}">${esc(a.q)}</option>`).join("");
+async function load(){
+ if(!SCRIPT_URL){$("msg").textContent="config.js 에 SCRIPT_URL 이 비어 있어요. 웹 앱 URL을 붙여넣어 주세요.";return}
+ if(!PIN)return;
+ try{
+  const r=await post({action:"teacher",pin:PIN});
+  if(r.error){sessionStorage.removeItem("ep_pin");PIN="";$("login").style.display="block";$("app").style.display="none";$("msg").textContent="PIN이 맞지 않아요.";return}
+  D=r;$("login").style.display="none";$("app").style.display="block";
+  $("live").textContent="🔴 LIVE · "+new Date().toLocaleTimeString("ko-KR");render();
+ }catch(e){$("msg").textContent="연결 오류: URL과 배포 설정을 확인하세요.";$("live").textContent="⚠️ 연결 끊김"}
+}
+function render(){
+ if(!D)return;
+ $("mv").innerHTML=HOT.map(q=>{const c=D.results[q.id]||{},t=q.o.reduce((a,_,j)=>a+(+c[j]||0),0);
+  return `<div class="card"><h3>${esc(q.q)}</h3>`+q.o.map((o,j)=>{const n=+c[j]||0,p=t?Math.round(n/t*100):0;
+   return `<div class="row"><div class="lab"><span>${esc(o)}</span><b>${p}% (${n})</b></div><div class="track"><i style="width:${p}%"></i></div></div>`}).join("")+`<div class="tot">총 ${t}명 투표</div></div>`}).join("");
+ const L=D.answers.filter(a=>fq==="all"||a.qid===fq);
+ const qn=id=>{const a=ASK.find(x=>x.id===id);return a?a.q:id};
+ const ids=D.answers.map(a=>a.id);
+ if(!seen)seen=new Set(ids);
+ $("al").innerHTML=L.length?L.map(a=>`<div class="ans${seen.has(a.id)?"":" new"}"><div class="t"><small>${esc(qn(a.qid))} · ${a.time}</small>${esc(a.text)}</div><button class="${a.pub?"pub":""}" onclick="tog('${a.id}',${!a.pub})">${a.pub?"👁 공개중":"🙈 비공개"}</button><button class="del" onclick="del('${a.id}')">🗑</button></div>`).join(""):'<div class="empty">아직 제출된 의견이 없어요.</div>';
+ ids.forEach(i=>seen.add(i));
+}
+async function tog(id,p){await post({action:"setPublic",pin:PIN,id:id,pub:p});load()}
+async function del(id){if(confirm("이 답변을 삭제할까요?")){await post({action:"delete",pin:PIN,id:id});load()}}
+async function bulk(p){if(fq==="all"){alert("위에서 질문을 먼저 선택하세요.");return}await post({action:"setPublic",pin:PIN,qid:fq,all:true,pub:p});load()}
+if(PIN)load();
+setInterval(load,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enemy.pie.archive</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:#fff;color:#000;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root{--w:clamp(640px,38vw,960px)}
+#side{position:fixed;left:max(0px,calc(50vw - var(--w)/2 - 102px));top:0;bottom:0;width:72px;display:flex;flex-direction:column;align-items:center;gap:26px;padding:24px 0;z-index:20;background:#fff}
+#side .sp{flex:1}
+main{max-width:var(--w);margin:0 auto;padding:16px 0 80px}
+#prog{position:sticky;top:0;background:#fff;z-index:10;padding:8px 12px;font-size:12px;color:#555}
+#bar{height:5px;background:#eee;border-radius:3px;margin-top:4px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#feda75,#d62976,#962fbf);transition:width .4s}
+#stories{display:flex;gap:14px;overflow-x:auto;padding:14px 12px 18px}
+.st{text-align:center;font-size:12px;flex:0 0 auto;width:100px}
+.ring{width:84px;height:84px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf);margin-bottom:4px}
+.ring span,.av span{display:flex;width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;align-items:center;justify-content:center;font-size:36px;background:#f3f3f3}
+.post{margin:0 0 56px}
+.ph{display:flex;align-items:center;gap:10px;padding:0 12px 10px}
+.av{width:38px;height:38px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#feda75,#d62976,#962fbf)}
+.av span{font-size:18px}
+.ph b{font-size:14px}.ph small{color:#737373;display:block}
+.ph .dots{margin-left:auto;font-size:20px;letter-spacing:1px}
+.img{aspect-ratio:4/5;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px;position:relative;overflow:hidden}
+.img .em{font-size:84px;line-height:1.1;text-shadow:0 4px 14px rgba(0,0,0,.25)}
+.img .lb{font-weight:700;font-size:20px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.img .no{z-index:2;position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:12px;font-size:12px}
+.bt{display:flex;align-items:center;gap:16px;padding:10px 12px 4px}
+.bt button{display:flex;align-items:center;gap:6px}
+.bt .r{margin-left:auto}
+.liked .heart{fill:#ed4956;stroke:#ed4956}
+.saved .bm{fill:#000}
+.likes{padding:0 12px;font-weight:600;margin:4px 0}
+.cap{padding:4px 12px;line-height:1.7;font-size:18px}
+.cap p{margin-bottom:8px}
+.cap.flash{animation:fl 1.6s}
+@keyframes fl{0%,60%{background:#fff3b0}100%{background:none}}
+.v{border-bottom:2px dotted #0095f6;color:#0a58ca;cursor:pointer}
+.twist{margin:6px 12px;padding:12px;border-left:4px solid #962fbf;background:#f7f0fb;border-radius:6px;font-size:14px;line-height:1.5}
+.act{margin:14px 12px 0;border:1px solid #dbdbdb;border-radius:12px;padding:14px;background:#fafafa}
+.tag{font-size:12px;font-weight:700;color:#d62976;margin-bottom:6px}
+.q{font-weight:600;margin-bottom:10px;line-height:1.45}
+.op{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;background:#fff;border:1px solid #dbdbdb;border-radius:10px;line-height:1.4}
+.op:hover:not(:disabled){background:#f0f6ff;border-color:#0095f6}
+.op.ok{background:#e7f8ec;border-color:#22a050}
+.op.bad{background:#fdecec;border-color:#ed4956;color:#999;text-decoration:line-through}
+.op u{font-weight:700;text-decoration:none;display:block;font-size:13px;margin-bottom:2px}
+.fb{margin-top:6px;font-size:14px;line-height:1.5}
+.fb.ok{color:#18803e}.fb.bad{color:#c62836}
+.nx{margin-top:10px;background:#0095f6;color:#fff;padding:8px 18px;border-radius:8px;font-weight:600}
+.fin{color:#18803e;font-weight:600}
+.bar{background:#fff;border:1px solid #dbdbdb;border-radius:10px;margin-bottom:8px;position:relative;overflow:hidden;padding:10px 12px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#d6e9ff}
+.bar span{position:relative;display:flex;justify-content:space-between}
+.end{text-align:center;color:#737373;padding:10px}
+#tip{position:fixed;display:none;background:#262626;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;z-index:50;max-width:240px;line-height:1.4}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#262626;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+#toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+.box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:340px;text-align:center}
+.box h2{margin-bottom:10px}.box .op{text-align:center}
+#sv{display:none;position:fixed;inset:0;background:#1c1c1c;z-index:100;align-items:center;justify-content:center}
+#sc{position:relative;width:100%;max-width:420px;height:100vh;max-height:780px;overflow:hidden;color:#fff;display:flex;flex-direction:column}
+@media(min-width:500px){#sc{border-radius:14px}}
+#sbars{display:flex;gap:4px;padding:10px 10px 0;position:relative;z-index:3}
+.sb{flex:1;height:3px;background:rgba(255,255,255,.4);border-radius:2px;overflow:hidden}.sb i{display:block;height:100%;background:#fff}
+.sh{display:flex;align-items:center;gap:8px;padding:10px;position:relative;z-index:3}
+.sh .av{width:36px;height:36px;padding:2px}.sh .av span{font-size:18px}
+.sh b{font-size:14px}.stm{color:rgba(255,255,255,.8);font-size:13px}
+.sr{margin-left:auto;display:flex;gap:6px}.sr button{color:#fff;font-size:18px;padding:4px 8px}
+.tz{position:absolute;top:60px;bottom:90px;width:50%;z-index:1}.tz.l{left:0}.tz.r{right:0}
+#sbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;position:relative;z-index:2;pointer-events:none}
+#sbody button{pointer-events:auto}
+.sem{font-size:96px;margin-bottom:22px;text-shadow:0 4px 16px rgba(0,0,0,.3)}
+.sl{background:#000;color:#fff;padding:7px 12px;margin:3px 0;font-weight:600;font-size:17px;line-height:1.4;max-width:100%}
+.sk{background:rgba(255,255,255,.88);color:#222;padding:6px 12px;margin-top:14px;border-radius:10px;font-size:13px}
+.spoll{background:#fff;color:#222;border-radius:14px;padding:12px;margin-top:16px;width:90%}
+.spoll b{display:block;margin-bottom:8px}
+.spoll button{display:block;width:100%;padding:9px;margin-top:6px;border-radius:8px;background:#f0f0f0;font-weight:600}
+.spoll button.sel{background:linear-gradient(90deg,#feda75,#d62976);color:#fff}
+#slink{align-self:center;position:relative;z-index:3;background:rgba(255,255,255,.9);color:#0a58ca;font-weight:600;padding:8px 16px;border-radius:18px;margin-bottom:12px;align-items:center}
+.sf{display:flex;align-items:center;gap:10px;padding:0 12px 16px;position:relative;z-index:3}
+.sf input{flex:1;padding:12px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.8);background:rgba(0,0,0,.2);color:#fff;font-size:14px}
+.sf input::placeholder{color:#eee}.sf button{color:#fff;font-size:22px}
+.tz{bottom:0}
+#sbody .stk,#sbody textarea,#sbody button{pointer-events:auto}
+.stk{background:#fff;color:#222;border-radius:18px;width:92%;padding:0 0 14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:left}
+.sth{padding:16px;font-weight:700;font-size:18px;line-height:1.35;text-align:center}
+.askh{background:linear-gradient(90deg,#feda75,#d62976,#962fbf);color:#fff;padding:10px;text-align:center;font-weight:700;font-size:13px}
+.po{position:relative;display:block;width:calc(100% - 24px);margin:6px 12px 0;padding:12px 14px;border-radius:12px;background:#f0f0f0;overflow:hidden;font-weight:600;text-align:left}
+.po i{position:absolute;left:0;top:0;bottom:0;background:#ffd6e8;transition:width .5s}
+.po span{position:relative;display:flex;justify-content:space-between;gap:8px}
+.po.me{outline:2px solid #d62976}
+.stk textarea{display:block;width:calc(100% - 24px);margin:0 12px;height:100px;border:1px solid #ddd;border-radius:10px;padding:10px;font:inherit;resize:none}
+.stk .nx{display:block;margin:10px 12px 0;width:calc(100% - 24px)}
+.shr{max-height:150px;overflow:auto;margin:10px 12px 0;font-size:13px;pointer-events:auto}
+.shr div{background:#f5f5f5;border-radius:8px;padding:8px;margin-top:5px}
+.hint{color:rgba(255,255,255,.9);font-size:12px;margin-top:14px}
+.nt{background:#fff3cd;color:#664d03;padding:14px;border-radius:12px;width:90%;line-height:1.5;font-size:14px}
+.act{font-size:16px}.ph b{font-size:15px}.likes{font-size:15px}.st{font-size:13px}
+@media(max-width:860px){
+#side{left:0;top:auto;width:100%;height:54px;flex-direction:row;justify-content:space-around;padding:0 6px;gap:0;border-top:1px solid #dbdbdb}
+#side .sp,#side .hm{display:none}
+main{padding-bottom:90px}
+}
+</style>
+</head>
+<body>
+<nav id="side"></nav>
+<main>
+ <div id="prog"><span id="pt">Reading progress 0 / 0</span><div id="bar"><i></i></div></div>
+ <div id="stories"></div>
+ <div id="feed"></div>
+ <div class="end">🎉 You reached the end of the feed!</div>
+</main>
+<div id="tip"></div><div id="toast"></div>
+<div class="ov" id="sheet"><div class="box"><h2>🔖 Save to Collection</h2><div id="cols"></div><button class="nx" onclick="closeSheet()" style="background:#999">Cancel</button></div></div>
+<div class="ov" id="done"><div class="box"><h2>🎉 Reading Complete!</h2><p style="line-height:1.6;margin-bottom:14px">You read all of <b>Enemy Pie</b> and finished every activity.<br>Great job! 👏<br><br>Jeremy was not an enemy after all. Sometimes the best way to get rid of an enemy is to make a friend. 🥧</p><button class="nx" onclick="document.getElementById('done').style.display='none'">Close</button> <button class="nx" onclick="location.reload()" style="background:#962fbf">Read again</button></div></div>
+
+<div id="sv"><div id="sc"><div id="sbars"></div><div class="sh"><div class="av"><span id="sav"></span></div><b id="sn"></b><span class="stm" id="scnt"></span><span class="sr"><button onclick="closeSv()">✕</button></span></div><div class="tz l" onclick="prs()"></div><div class="tz r" onclick="nxs()"></div><div id="sbody"></div></div></div>
+<script src="config.js"></script>
+<script>
+/* ===== 수정하기 쉬운 부분 1: 어려운 단어 (영어단어: 뜻) ===== */
+const V={neighborhood:"동네 (the area where you live)",struck:"strike out: 삼진 아웃시키다",trampoline:"트램펄린",enemy:"적 (someone you do not like)",enemies:"적들 (enemy의 복수형)",recipe:"요리법, 레시피",faded:"색이 바랜, 흐릿해진","worn-out":"낡은, 닳은",squinted:"눈을 가늘게 뜨고 보았다",satisfied:"만족한",begged:"간절히 부탁했다",disgusting:"역겨운, 아주 더러운",weeds:"잡초",earthworms:"지렁이",boomerang:"부메랑",blending:"섞는 것 (mixing)",delicious:"아주 맛있는",dessert:"디저트, 후식",chopping:"썰기"};
+const RX=new RegExp("\\b("+Object.keys(V).join("|")+")\\b","gi");
+
+/* ===== 수정하기 쉬운 부분 2: 게시물 (원문, 이미지, 활동) ===== */
+const P=[
+{time:"2시간 전",loc:"Chapter 1",bg:"#4facfe,#00f2fe",em:"🏠⚾🤸",lb:"Jeremy Ross moves in",likes:128,cm:4,
+text:`It was all good until Jeremy Ross moved into the neighborhood, right next door to my best friend Stanley. I did not like Jeremy Ross. He laughed at me when he struck me out in a baseball game. He had a party on his trampoline, and I wasn’t even invited. But my best friend Stanley was.`,
+steps:[
+{tag:"💬 Comment Check",q:"Read the comments. Which comment does NOT match the story?",no:["이 댓글은 본문과 일치해요. 본문에 Jeremy가 narrator를 삼진 아웃시키고 웃었다고 나와요. 우리가 찾는 건 본문과 ‘다른’ 댓글이에요.", "이 댓글은 본문과 일치해요. 본문에서 narrator는 초대받지 못했고 Stanley는 초대받았어요. 찾는 건 본문과 ‘다른’ 댓글이에요.", "", "이 댓글은 본문과 일치해요. Jeremy는 Stanley의 옆집으로 이사 왔어요. 찾는 건 본문과 ‘다른’ 댓글이에요."],a:2,opts:[{u:"mina_reads",x:"Jeremy laughed at the narrator after striking him out. 😠"},{u:"jun_ee",x:"Stanley went to the trampoline party, but the narrator wasn’t invited."},{u:"tae_hoon",x:"The narrator hated Jeremy because Jeremy won a swimming race. 🏊"},{u:"sora.kim",x:"Jeremy moved in next door to Stanley."}],ok:"Great! The story says baseball, not swimming.",hint:["댓글을 하나씩 읽고 ‘이 내용이 본문에 정말 있나?’ 하고 스스로 물어보세요. 본문에 없거나 다르게 말하는 댓글이 하나 있어요.", "댓글마다 ‘누가·무엇을·어디서’ 했는지 표시해 보세요. 그 정보를 본문에서 하나씩 찾아 비교해 보세요."]},
+{tag:"🧠 Why an enemy?",q:"Why did Jeremy become the narrator’s enemy?",no:["본문에 Jeremy가 자전거를 망가뜨렸다는 이야기는 없어요. 본문에 없는 일은 이유가 될 수 없어요.", "", "본문에 Jeremy가 Stanley의 공을 훔쳤다는 이야기는 없어요. 본문에 없는 일은 이유가 될 수 없어요."],a:1,opts:[{x:"Jeremy broke the narrator’s bike."},{x:"Jeremy laughed at him, and he was not invited to the party."},{x:"Jeremy stole Stanley’s ball."}],ok:"Correct! He felt hurt and left out.",hint:["Jeremy가 한 행동을 모두 떠올려 보세요. 그때 narrator의 기분은 어땠을까요?", "보기마다 ‘본문에 그런 일이 있었나?’ 확인해 보세요. 본문에 없는 일은 답이 될 수 없어요."]}]},
+{time:"2시간 전",loc:"Chapter 2",bg:"#43e97b,#38b6a0",em:"🌳📝",lb:"The Enemy List",likes:214,cm:3,
+text:`Jeremy Ross was the one and only person on my enemy list. I never even had an enemy list until he moved into the neighborhood. But as soon as he came along, I needed one. I hung it up in my tree house, where Jeremy Ross was not allowed to go.`,
+steps:[
+{tag:"🔖 Save Mission",q:"Tap the bookmark 🔖 on this post and save it to the collection “My Enemies”.",t:"save"},
+{tag:"🧠 Enemy List",q:"Why did the narrator make an enemy list?",no:["", "enemy list는 싫어하는 사람의 이름을 적는 목록이에요. 친구를 더 초대하는 것과는 반대 뜻이에요.", "본문에 Stanley가 목록을 만들라고 했다는 말은 없어요. narrator가 스스로 목록이 필요했다고 말해요."],a:0,opts:[{x:"Because Jeremy Ross moved in and the narrator did not like him."},{x:"Because the narrator wanted to invite more friends."},{x:"Because Stanley asked him to make one."}],ok:"Yes! Before Jeremy came, there was no list at all.",hint:["Enemy list는 언제부터 생겼나요? ‘언제’를 알려 주는 말에 주목해 보세요.", "narrator가 list를 만들기 전과 후에 무엇이 달라졌는지 비교해 보세요."]}]},
+{time:"1시간 전",loc:"Chapter 3",bg:"#fbc2eb,#a6c1ee",em:"👨‍🍳📖",lb:"Dad’s secret recipe",likes:301,cm:5,
+text:`Dad understood stuff like enemies. He told me that when he was my age, he had enemies, too. But he knew of a way to get rid of them. I asked him to tell me how.
+
+“Tell you how? I’ll show you how!” he said. He pulled a really old recipe book off the kitchen shelf. Inside, there was a worn-out scrap of paper with faded writing.`,
+steps:[
+{t:"poll",tag:"📊 Story Poll",q:"Predict: What will Dad do? Vote!",opts:[["Make something special in the kitchen",58],["Tell the narrator to forget about it",27],["Call Jeremy’s parents",15]],msg:"Nice prediction! Keep scrolling to see what Dad really makes. 👀"},
+{tag:"🧠 What happened?",q:"What did Dad pull off the kitchen shelf?",no:["이 post에는 부메랑이 나오지 않아요. Dad가 꺼낸 물건이 아니에요.", "이 post에는 야구 글러브가 나오지 않아요. 야구는 Post 1에서 narrator가 경기에서 진 이야기예요.", ""],a:2,opts:[{x:"A toy boomerang"},{x:"A baseball glove"},{x:"A really old recipe book"}],ok:"Correct! Then he found a worn-out paper inside.",hint:["Dad가 부엌에서 무언가를 꺼내는 장면을 머릿속에 그려 보세요. 어디서, 무엇을 꺼냈나요?", "보기 세 개를 본문의 Dad의 행동과 대조해 보세요. 나오지 않는 것은 하나씩 지워 보세요."]}]},
+{time:"1시간 전",loc:"Chapter 4",bg:"#f6d365,#fda085",em:"🥧✨🤫",lb:"Enemy Pie is magic?",likes:356,cm:6,
+text:`Dad held it up and squinted at it. “Enemy Pie.” he said, satisfied. You may be wondering what exactly is in Enemy Pie. I was wondering, too. But Dad said the recipe was so secret, he couldn’t even tell me. I decided it must be magic. I begged him to tell me something—anything. “I will tell you this,” he said. “Enemy Pie is the fastest known way to get rid of enemies.” Now, of course, this got my mind working. What kinds of things — disgusting things — would I put into a pie for an enemy?`,
+steps:[
+{tag:"💬 Comment Check",q:"Which comment MATCHES the story?",no:["본문에서 Dad는 레시피가 너무 비밀이라 알려 줄 수 없다고 했어요. 이 댓글은 반대로 말하고 있어요.", "", "Dad는 파이가 ‘가장 빠른(fastest)’ 방법이라고 했어요. ‘가장 느린(slowest)’은 본문과 반대예요."],a:1,opts:[{u:"kim_jisu",x:"Dad told the narrator every ingredient right away."},{u:"leo.reads",x:"The recipe was secret, so Dad could not tell the narrator."},{u:"hana_b",x:"Dad said Enemy Pie is the slowest way to get rid of enemies."}],ok:"Yes! The recipe was so secret.",hint:["세 댓글을 본문과 하나씩 비교해 보세요. 반대로 말하거나 본문에 없는 내용은 지워 보세요.", "Dad가 narrator에게 알려 준 것과 알려 주지 못한 것은 무엇이었나요? 이유도 함께 생각해 보세요."]},
+{t:"sent",tag:"🔎 Find Evidence",q:"Tap the sentence that shows the narrator thought Enemy Pie was magic.",why:[["Dad held it up", "이 문장은 Dad가 종이를 들고 보는 행동이에요. narrator의 생각이 아니라 Dad의 동작이에요."], ["“Enemy Pie.” he said", "Dad가 파이 이름을 말하는 장면이에요. narrator가 마법이라고 생각했다는 근거는 아니에요."], ["You may be wondering", "독자에게 말을 거는 문장이에요. narrator의 생각을 보여 주지 않아요."], ["I was wondering, too", "narrator도 궁금했다는 뜻이에요. 궁금함은 마법이라고 믿는 것과 달라요."], ["so secret", "Dad가 비밀이라서 말해 줄 수 없다고 설명하는 문장이에요. 이유일 뿐 narrator가 내린 결론은 아니에요."], ["begged", "narrator가 알려 달라고 졸랐다는 행동이에요. 마법이라고 생각한 근거는 아니에요."], ["I will tell you this", "Dad가 하는 말이에요. 우리가 찾는 건 narrator의 생각이에요."], ["fastest known way", "Dad의 설명과, 그 말을 듣고 narrator의 생각이 움직이기 시작했다는 문장이에요. 하지만 ‘마법’이라고 믿는 결론은 아직 나오지 않아요."], ["What kinds of things", "narrator가 재료를 상상하는 질문이에요. 마법이라고 생각했다는 근거와는 달라요."]],key:"decided it must be magic",ok:"Excellent evidence! 🔍",hint:["narrator가 ‘마법’이라고 생각했다는 것은 말이 아니라 narrator의 생각에서 드러나요. 생각을 보여 주는 문장은 어떤 모양일까요?", "문장을 Dad의 말 / 사건 설명 / narrator의 생각 중 어느 종류인지 먼저 나눠 보세요. 그다음 후보를 좁혀 보세요."]}]},
+{time:"50분 전",loc:"Chapter 5",bg:"#a1c4fd,#c2e9fb",em:"🌿🪱🪨🍬",lb:"Not these ingredients!",likes:289,cm:4,
+text:`I brought Dad some weeds from the garden, but he just shook his head. I brought him earthworms and rocks, but he didn’t think he’d need those. I gave him the gum I’d been chewing on all morning. He gave it right back to me.`,
+steps:[
+{tag:"💬 Comment Check",q:"Which comment is WRONG?",no:["이 댓글은 본문과 일치해요. narrator는 정원에서 weeds를 가져왔어요. 찾는 건 본문과 ‘다른’ 댓글이에요.", "이 댓글은 본문과 일치해요. Dad는 earthworms와 rocks가 필요 없다고 생각했어요. 찾는 건 ‘다른’ 댓글이에요.", "이 댓글은 본문과 일치해요. Dad는 gum을 narrator에게 돌려주었어요. 찾는 건 ‘다른’ 댓글이에요.", ""],a:3,opts:[{u:"dani.park",x:"The narrator brought weeds from the garden."},{u:"yuna_09",x:"Dad did not think he needed earthworms and rocks."},{u:"min.jae",x:"Dad gave the chewed gum back to the narrator."},{u:"bora.kim",x:"Dad put the gum in the pie and said it was perfect. 🍬"}],ok:"Great catch! Dad gave the gum right back.",hint:["네 댓글을 본문과 하나씩 대조해 보세요. 본문과 다르게 말하는 댓글이 하나 있어요.", "weeds, earthworms, rocks, gum 각각에 대해 Dad가 어떻게 반응했는지 표로 정리해 보세요."]},
+{tag:"🧠 Why these things?",q:"Why did the narrator bring weeds, earthworms, rocks, and gum?",no:["", "정원에서 가져온 것은 맞지만, narrator는 그것을 Dad에게 파이 재료로 건넸어요. 식물을 심으려는 이야기는 없어요.", "본문에 Dad와 게임을 한다는 내용은 없어요. Dad는 요리 중이었고 narrator는 재료를 가져다주었어요."],a:0,opts:[{x:"He thought they were disgusting enough for an enemy pie."},{x:"He wanted to plant a garden."},{x:"He wanted to play a game with Dad."}],ok:"Right! Remember: “disgusting things” for an enemy.",hint:["narrator는 어떤 파이를 만들고 싶어 했나요? 앞 게시물(Chapter 4)에서 narrator가 한 생각을 떠올려 보세요.", "narrator가 가져온 물건들의 공통점은 무엇일까요?"]}]},
+{time:"30분 전",loc:"Chapter 6",bg:"#ff9a9e,#fecfef",em:"🏀🪃🌤️",lb:"Playing alone",likes:342,cm:7,
+text:`I went out to play, alone. I shot baskets until the ball got stuck on the roof. I threw a boomerang that never came back to me. And all the while, I listened to the sounds of my dad chopping and stirring and blending the ingredients of Enemy Pie. This could be a great summer after all.`,
+steps:[
+{tag:"😊 Feelings",q:"How does the narrator feel in this post?",no:["이 post에는 narrator가 화를 내거나 무서워하는 장면이 없어요.", "", "자랑스러워할 일이 나오지 않아요. 공이 걸리고 부메랑이 돌아오지 않는 일은 신나는 일이 아니에요.", "졸려 보이는 장면은 없어요. 또 지루함만으로는 마지막에 좋은 여름을 기대하는 마음이 설명되지 않아요."],a:1,opts:[{x:"Angry and scared"},{x:"Lonely, but hopeful"},{x:"Proud and excited"},{x:"Sleepy and bored"}],ok:"Yes! He plays alone, but he hopes for a great summer.",hint:["narrator의 행동(혼자 놀기, 공이 지붕에 걸림, 부메랑)은 어떤 기분일 때 하는 행동일까요?", "narrator의 마음이 한 가지가 아닐 수도 있어요. 게시물 끝에서 마음이 어떻게 바뀌는지 살펴보세요."]},
+{t:"sent",tag:"🔎 Find Evidence",q:"Tap the sentence that shows the narrator feels hopeful.",why:[["went out to play, alone", "혼자 놀러 나갔다는 행동이에요. 외로움은 알 수 있지만 희망을 보여 주지는 않아요."], ["shot baskets", "공이 지붕에 걸렸다는 사건이에요. 사건일 뿐 희망의 마음은 아니에요."], ["boomerang", "부메랑이 돌아오지 않았다는 사건이에요. 오히려 쓸쓸한 느낌이에요."], ["chopping and stirring", "Dad가 요리하는 소리를 듣고 있다는 문장이에요. 희망을 직접 말해 주지는 않아요."]],key:"great summer",ok:"Perfect! “This could be a great summer” shows hope. 🌞",hint:["‘희망’은 앞으로 좋은 일이 생길 거라는 기대예요. 미래를 기대하는 말은 어떤 모양일까요?", "행동을 설명하는 문장과 마음을 말하는 문장을 구분해 보세요. 어느 쪽이 답일까요?"]}]},
+{time:"방금",loc:"Chapter 7 · The End",bg:"#667eea,#764ba2",em:"🥧🤸😄",lb:"Plot Twist!",likes:512,cm:9,
+text:`Enemy Pie was delicious! After dessert, Jeremy rode his bike home but not before inviting me over to play on his trampoline in the morning. He said he’d teach me how to flip. As for Enemy Pie, I still don’t know how to make it. I still wonder if enemies really do hate it or if their hair falls out or their breath turns bad. But I don’t know if I’ll ever get an answer, because I just lost my best enemy.`,
+twist:`Plot twist: A plot twist is a literary technique that introduces a surprising change in the direction of unexpected outcome of the plot in a work of fiction.`,
+steps:[
+{t:"sent",tag:"🌀 Find the Plot Twist",q:"Tap the sentence that shows the surprising ending (the plot twist).",why:[["Enemy Pie was delicious", "파이가 맛있었다는 결과예요. 이야기 방향이 놀랍게 바뀐 것은 아니에요."], ["After dessert", "Jeremy가 초대하는 사건 설명이에요. 상황은 알 수 있지만, 놀라운 방향 전환을 직접 말하는 문장은 아니에요."], ["teach me how to flip", "Jeremy가 하는 말이에요. 두 사람이 가까워지는 장면이지만 반전을 직접 말하는 문장은 아니에요."], ["know how to make it", "파이를 만드는 법을 모른다는 말이에요. 반전이 아니라 궁금증이에요."], ["hair falls out", "narrator가 파이의 효과를 궁금해하는 문장이에요. 반전과는 달라요."]],key:"lost my best enemy",ok:"You found it! The enemy became a friend. 🌀",hint:["Plot twist는 예상과 다른 놀라운 변화예요. 처음에 narrator가 Jeremy를 어떻게 생각했는지 떠올려 보세요.", "아래 Plot twist 정의를 다시 읽고, 그 뜻에 맞는 놀라움이 담긴 문장을 스스로 판단해 보세요."]},
+{tag:"🧠 Why “best enemy”?",q:"Why does the narrator say, “I just lost my best enemy”?",no:["본문에서 Jeremy는 자전거를 타고 집에 갔고, 내일 아침에 놀자고 했어요. 멀리 이사 가지 않았어요.", "본문에 Jeremy가 파이를 다 먹었다는 내용은 없어요. 파이를 먹은 것과 ‘enemy를 잃었다’는 말도 연결되지 않아요.", ""],a:2,opts:[{x:"Jeremy moved far away."},{x:"Jeremy ate all the pie."},{x:"Jeremy became his friend, so he is not an enemy anymore."}],ok:"Correct! Enemy Pie worked in a surprising way: spending time with Jeremy made them friends.",hint:["여기서 ‘lost’는 물건을 잃어버렸다는 뜻과 달라요. 누구를, 왜 ‘잃었다’고 했을까요?", "Jeremy가 집에 가기 전에 한 말을 떠올려 보세요. 두 사람의 관계가 어떻게 바뀌었나요?"]}]}
+];
+
+/* ===== 아래는 프로그램 코드 (초보자는 수정하지 않아도 됩니다) ===== */
+const I={home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",reel:"M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM10 8l6 4-6 4z",send:"M22 2L11 13M22 2l-7 20-4-9-9-4z",search:"M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5",heart:"M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z",plus:"M12 5v14M5 12h14M3 3h18v18H3z",cm:"M21 12a8 8 0 01-11.6 7.1L3 21l1.9-6.2A8 8 0 1121 12z",bm:"M6 3h12v18l-6-4-6 4z",menu:"M3 6h18M3 12h18M3 18h18",user:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0z"};
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+const $=id=>document.getElementById(id);
+let done=0,total=P.reduce((a,p)=>a+p.steps.length,0);
+$("side").innerHTML=["home","reel","send","search","heart","plus","user"].map(n=>`<button onclick="${n==='home'?'scrollTo({top:0,behavior:\'smooth\'})':'toast(\'This is a reading activity. Keep scrolling! 📖\')'}">${ic(n)}</button>`).join("")+`<span class="sp"></span><button class="hm">${ic("menu")}</button>`;
+/* 상단 Story 2개 (질문과 설정은 config.js 에서 수정합니다) */
+const ST=[{label:"VOTE NOW",em:"🗳️",bg:"#ff512f,#dd2476",name:"vote.now",poll:1,items:typeof HOT!=="undefined"?HOT:[]},{label:"MY IDEA",em:"💡",bg:"#7f00ff,#e100ff",name:"my.idea",items:typeof ASK!=="undefined"?ASK:[]}];
+$("stories").innerHTML=ST.map((c,k)=>`<div class="st" onclick="openSv(${k})" style="cursor:pointer;width:100px"><div class="ring"><span>${c.em}</span></div><b>${c.label}</b></div>`).join("");
+const go=i=>$("p"+i).scrollIntoView({behavior:"smooth",block:"start"});
+const fmt=t=>t.split("\n\n").map(p=>"<p>"+p.replace(RX,m=>`<span class="v" data-k="${m.toLowerCase()}">${m}</span>`)+"</p>").join("");
+const sents=t=>t.replace(/\n+/g," ").split(/(?<=[.!?])\s+(?=[“A-Z])/);
+$("feed").innerHTML=P.map((p,i)=>{p.i=0;p.like=p.likes;return `<article class="post" id="p${i}">
+<div class="ph"><div class="av"><span>🥧</span></div><div><b>enemy.pie.archive</b> • <span style="color:#737373">${p.time}</span><small>${p.loc}</small></div><span class="dots" onclick="toast('Menu: Share · Copy link · Report 🚫')">•••</span></div>
+<div class="img" style="background:linear-gradient(135deg,${p.bg})"><img src="images/post${i+1}.png" data-n="${i+1}" data-t="0" alt="Post ${i+1} illustration" onerror="nextExt(this)"><span class="no">${i+1}/7</span><div class="em">${p.em}</div><div class="lb">${p.lb}</div></div>
+<div class="bt" id="bt${i}"><button onclick="like(${i})">${ic("heart","heart")}<span id="lk${i}">${p.likes}</span></button><button onclick="$('act${i}').scrollIntoView({behavior:'smooth',block:'center'})">${ic("cm")}${p.cm}</button><button onclick="toast('Link copied! 🔗')">${ic("send")}</button><button class="r" onclick="save(${i})">${ic("bm","bm")}</button></div>
+<div class="likes">Read the story below 👇</div>
+<div class="cap" id="cap${i}">${fmt(p.text)}</div>
+${p.twist?`<div class="twist">📚 ${p.twist}</div>`:""}
+<div class="act" id="act${i}"></div></article>`}).join("");
+const EXT=['jpg','jpeg','webp','PNG','JPG'];
+function nextExt(im){const t=+im.dataset.t;if(t>=EXT.length){im.remove();return}im.dataset.t=t+1;im.src='images/post'+im.dataset.n+'.'+EXT[t]}
+function like(i){const b=$("bt"+i),p=P[i];b.classList.toggle("liked");p.like+=b.classList.contains("liked")?1:-1;$("lk"+i).textContent=p.like}
+function save(i){const b=$("bt"+i),s=P[i].steps[P[i].i];
+ if(s&&s.t==="save"){window.cur=i;$("cols").innerHTML=["All posts","My Enemies","Reading Notes","Favorites"].map(c=>`<button class="op" onclick="col('${c}')">📁 ${c}</button>`).join("");$("sheet").style.display="flex"}
+ else{b.classList.toggle("saved");toast(b.classList.contains("saved")?"Saved 🔖":"Removed from saved")}}
+function closeSheet(){$("sheet").style.display="none"}
+function col(c){const i=window.cur;closeSheet();
+ if(c==="My Enemies"){$("bt"+i).classList.add("saved");$("fb"+i).className="fb ok";$("fb"+i).innerHTML="✅ Saved to “My Enemies”! The enemy list is where the narrator keeps track of people he dislikes.<br><button class='nx' onclick='nx("+i+")'>Next ▶</button>"}
+ else toast("Try a different collection 🙂 Look at the instruction again!")}
+function step(i){const p=P[i],s=p.steps[p.i],el=$("act"+i);
+ if(!s){el.innerHTML=`<div class="fin">✅ Post ${i+1} complete! Keep scrolling ⬇️</div>`;return}
+ let h=`<div class="tag">${s.tag}</div><div class="q">${s.q}</div>`;
+ if(s.t==="poll")h+=s.opts.map((o,j)=>`<button class="op" onclick="poll(${i},${j})">${o[0]}</button>`).join("");
+ else if(s.t==="sent")h+=sents(p.text).map((x,j)=>`<button class="op" onclick="pick(${i},${j})">${x}</button>`).join("");
+ else if(s.t!=="save")h+=s.opts.map((o,j)=>`<button class="op" onclick="pick(${i},${j})">${o.u?`<u>@${o.u}</u>`:""}${o.x}</button>`).join("");
+ el.innerHTML=h+`<div class="fb" id="fb${i}"></div>`}
+function pick(i,j){const p=P[i],s=p.steps[p.i],fb=$("fb"+i),bs=[...$("act"+i).querySelectorAll(".op")];
+ const ok=s.t==="sent"?sents(p.text)[j].includes(s.key):j===s.a;
+ if(ok){bs.forEach(b=>b.disabled=true);bs[j].classList.add("ok");fb.className="fb ok";fb.innerHTML=`🎉 ${s.ok}<br><button class="nx" onclick="nx(${i})">${p.i===p.steps.length-1?"Finish ✔":"Next ▶"}</button>`}
+ else{bs[j].classList.add("bad");bs[j].disabled=true;fb.className="fb bad";p.w=(p.w||0)+1;const hs=[].concat(s.hint),hi=Math.min(p.w,hs.length),rz=s.t==="sent"?((s.why||[]).find(w=>sents(p.text)[j].includes(w[0]))||[0,"이 문장은 질문이 묻는 내용과 달라요."])[1]:((s.no&&s.no[j])||"");fb.innerHTML=`🤔 Not quite. Think again! 📖<br>${rz?`❌ <b>왜 답이 아닐까요?</b> ${rz}<br>`:""}💡 Hint ${hi}: ${hs[hi-1]}`;const c=$("cap"+i);c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");c.scrollIntoView({behavior:"smooth",block:"center"})}}
+function poll(i,j){const s=P[i].steps[P[i].i],a=$("act"+i);
+ a.innerHTML=`<div class="tag">${s.tag}</div><div class="q">${s.q}</div>`+s.opts.map((o,k)=>`<div class="bar"><i style="width:${o[1]}%"></i><span><b>${o[0]}${k===j?" ✔":""}</b><span>${o[1]}%</span></span></div>`).join("")+`<div class="fb ok" id="fb${i}">${s.msg}<br><button class="nx" onclick="nx(${i})">Next ▶</button></div>`}
+function nx(i){const p=P[i];p.i++;p.w=0;done++;upd();step(i);if(done===total)setTimeout(()=>$("done").style.display="flex",600)}
+function upd(){$("pt").textContent=`Reading progress ${done} / ${total}`;$("bar").firstChild.style.width=(done/total*100)+"%"}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("on"),1800)}
+document.addEventListener("click",e=>{const t=$("tip");if(e.target.classList.contains("v")){const r=e.target.getBoundingClientRect();t.textContent=V[e.target.dataset.k];t.style.display="block";t.style.left=Math.max(8,Math.min(r.left,innerWidth-250))+"px";t.style.top=(r.bottom+6)+"px"}else t.style.display="none"});
+let sv={k:null,i:0,h:null},RES={},PUB=[],my={};
+try{my=JSON.parse(localStorage.getItem("ep_my")||"{}")}catch(e){}
+const sm=()=>{try{localStorage.setItem("ep_my",JSON.stringify(my))}catch(e){}};
+let CID=Math.random().toString(36).slice(2)+Date.now().toString(36);
+try{CID=localStorage.getItem("ep_cid")||(localStorage.setItem("ep_cid",CID),CID)}catch(e){}
+const on=()=>typeof SCRIPT_URL!=="undefined"&&!!SCRIPT_URL;
+const post=d=>fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(d)}).then(r=>r.json());
+const get=q=>fetch(SCRIPT_URL+"?"+q).then(r=>r.json());
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const cur=()=>sv.k.items[sv.i];
+const HINT='<div class="hint">‹ tap left / right ›</div>';
+function openSv(k){sv.k=ST[k];sv.i=0;$("sv").style.display="flex";document.body.style.overflow="hidden";$("sc").style.background="linear-gradient(160deg,"+sv.k.bg+")";$("sav").textContent=sv.k.em;$("sn").textContent=sv.k.name;rs();clearInterval(sv.h);sv.h=setInterval(refresh,4000)}
+function rs(){PUB=[];$("sbars").innerHTML=sv.k.items.map((_,j)=>`<div class="sb"><i style="width:${j<=sv.i?100:0}%"></i></div>`).join("");$("scnt").textContent=(sv.i+1)+" / "+sv.k.items.length;draw();refresh()}
+function refresh(){if(!sv.k||!on())return;const it=cur();
+ if(sv.k.poll)get("action=results").then(r=>{RES=r;if(sv.k&&sv.k.poll)draw()}).catch(()=>{});
+ else if(my["a_"+it.id])get("action=public&qid="+it.id).then(r=>{PUB=r;drawPub()}).catch(()=>{})}
+function draw(){const k=sv.k,it=cur(),b=$("sbody");
+ if(!on()){b.innerHTML='<div class="nt">⚠️ 아직 Google Sheets가 연결되지 않았어요.<br>선생님은 config.js 의 SCRIPT_URL 을 설정해 주세요. (그 전에는 투표와 의견이 저장되지 않습니다.)</div>'+HINT;return}
+ if(k.poll){const c=RES[it.id]||{},t=it.o.reduce((a,_,j)=>a+(+c[j]||0),0),v=my[it.id];
+  b.innerHTML=`<div class="stk"><div class="askh">📊 POLL</div><div class="sth">${esc(it.q)}</div>`+it.o.map((o,j)=>{const p=t?Math.round((+c[j]||0)/t*100):0;
+   return v==null?`<button class="po" onclick="vote(${j})"><span>${esc(o)}</span></button>`:`<button class="po${v===j?" me":""}" onclick="vote(${j})"><i style="width:${p}%"></i><span><b>${esc(o)}${v===j?" ✔":""}</b><b>${p}%</b></span></button>`}).join("")+`<div style="text-align:center;font-size:12px;color:#777;margin-top:10px">${v==null?"Vote to see the results! 👆":t+" votes · live results (you can change your vote)"}</div></div>`+HINT}
+ else{const d=my["a_"+it.id];
+  b.innerHTML=`<div class="stk"><div class="askh">💡 MY IDEA</div><div class="sth">${esc(it.q)}</div>`+(d?`<div style="text-align:center;color:#18803e;font-weight:600">✅ Submitted! Thank you.</div><div class="shr" id="shr"></div>`:`<textarea id="ta" maxlength="400" placeholder="Type your answer in English or Korean..."></textarea><button class="nx" onclick="sendA()">Submit</button>`)+`</div>`+HINT;if(d)drawPub()}}
+function drawPub(){const e=$("shr");if(!e)return;e.innerHTML=PUB.length?"<b>💬 Shared by your teacher</b>"+PUB.map(x=>`<div>${esc(x.text)}</div>`).join(""):'<span style="color:#777">Your teacher has not shared answers yet.</span>'}
+function vote(j){const it=cur(),old=my[it.id];my[it.id]=j;sm();
+ post({action:"vote",cid:CID,qid:it.id,choice:j}).then(()=>get("action=results")).then(r=>{RES=r;draw()}).catch(()=>{if(old==null)delete my[it.id];else my[it.id]=old;sm();toast("Connection problem. Try again.")})}
+function sendA(){const it=cur(),t=$("ta").value.trim();if(!t)return toast("Write something first ✍️");
+ post({action:"ask",cid:CID,qid:it.id,text:t}).then(()=>{my["a_"+it.id]=1;sm();draw();refresh();toast("Submitted! 🎉")}).catch(()=>toast("Connection problem. Try again."))}
+function nxs(){if(sv.i<sv.k.items.length-1){sv.i++;rs()}else closeSv()}
+function prs(){if(sv.i>0){sv.i--;rs()}}
+function closeSv(){clearInterval(sv.h);$("sv").style.display="none";sv.k=null;document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(sv.k&&e.key==="Escape")closeSv()});
+P.forEach((_,i)=>step(i));upd();
+</script>
+</body>
+</html>
